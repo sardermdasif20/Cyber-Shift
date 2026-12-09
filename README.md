@@ -2,8 +2,6 @@
 
 A modern, cyberpunk-inspired browser game where you act as a junior Security Operations Center (SOC) analyst. Investigate fictional alerts, identify phishing clues, prioritize events, and practice safer password habits.
 
-![CYBER SHIFT](assets/preview.svg)
-
 ## Features
 
 - Responsive command-center dashboard with animated radar and simulated network telemetry
@@ -15,9 +13,7 @@ A modern, cyberpunk-inspired browser game where you act as a junior Security Ope
 
 ## Run locally
 
-1. Download and extract the ZIP.
-2. Open the extracted `cyber_shift` folder.
-3. Double-click `index.html` to launch the game.
+Download or clone this repository, then open `index.html` from its root in a modern browser.
 
 For a local development server (optional):
 
@@ -45,10 +41,7 @@ cyber_shift/
 ├── game.js
 ├── README.md
 ├── DISCLAIMER.md
-├── LICENSE
-└── assets/
-    ├── favicon.svg
-    └── preview.svg
+└── LICENSE
 ```
 
 ## AI-generation and originality disclaimer

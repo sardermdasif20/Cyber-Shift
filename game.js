@@ -1,7 +1,8 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { score: 0, resolved: [], completed: {}, sound: true, activeMission: null, step: 0 };
+  const state = { score: 0, resolved: [], completed: {}, sound: true, activeMission: null, step: 0, missionPoints: 0 };
+  let toastTimer;
   const missions = {
     phishing: {
       code: "01-A", title: "Phishing or Friendly?", tag: "EMAIL ANALYSIS",
@@ -49,7 +50,7 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
   function launch(key) {
-    state.activeMission = key; state.step = 0;
+    state.activeMission = key; state.step = 0; state.missionPoints = 0;
     $("gameModal").hidden = false;
     $("feedback").textContent = "";
     $("feedback").className = "modal-feedback";
@@ -94,15 +95,19 @@
       else finishMission();
     });
     $("missionContent").appendChild(next);
-    if (correct) state.score += 50;
-    updateStats();
+    if (correct) state.missionPoints += 50;
   }
   function finishMission() {
     const key = state.activeMission, m = missions[key];
     const firstTime = !state.completed[key];
-    if (firstTime) { state.completed[key] = true; state.resolved.push(key); state.score += 0; }
+    const points = firstTime ? state.missionPoints + 100 : 0;
+    if (firstTime) {
+      state.completed[key] = true;
+      state.resolved.push(key);
+      state.score += points;
+    }
     $("modalProgress").style.width = "100%";
-    $("missionContent").innerHTML = `<div class="mission-tag">MISSION REPORT / ${m.code}</div><h2 id="modalTitle">Simulation <span class="gradient-text">complete.</span></h2><p class="question-copy">Good work, operator. You reviewed the evidence and made defensive decisions. ${firstTime ? "This mission is now marked complete." : "You have already completed this mission; replay it to practice."}</p><div class="evidence-box">STATUS: ${firstTime ? "COMPLETED" : "REPLAY COMPLETE"}\nXP EARNED: +${firstTime ? "100" : "0"} BONUS XP\nTOTAL DEFENSE SCORE: ${state.score}\nTHREATS RESOLVED: ${state.resolved.length}/3</div><p class="question-copy">Remember: real security work requires authorization, careful evidence handling, and your organization's response procedures.</p><button class="primary-btn" id="finishClose">RETURN TO COMMAND CENTER →</button>`;
+    $("missionContent").innerHTML = `<div class="mission-tag">MISSION REPORT / ${m.code}</div><h2 id="modalTitle">Simulation <span class="gradient-text">complete.</span></h2><p class="question-copy">Good work, operator. You reviewed the evidence and made defensive decisions. ${firstTime ? "This mission is now marked complete." : "You have already completed this mission; replay it to practice."}</p><div class="evidence-box">STATUS: ${firstTime ? "COMPLETED" : "REPLAY COMPLETE"}\nXP EARNED: +${points}\nTOTAL DEFENSE SCORE: ${state.score}\nTHREATS RESOLVED: ${state.resolved.length}/3</div><p class="question-copy">Remember: real security work requires authorization, careful evidence handling, and your organization's response procedures.</p><button class="primary-btn" id="finishClose">RETURN TO COMMAND CENTER →</button>`;
     $("finishClose").addEventListener("click", closeModal);
     $("feedback").textContent = "✓ TRAINING OBJECTIVE ACHIEVED";
     $("feedback").className = "modal-feedback success";
@@ -124,7 +129,8 @@
   function closeModal() { $("gameModal").hidden = true; }
   function toast(message) {
     $("toast").textContent = message; $("toast").classList.add("show");
-    setTimeout(() => $("toast").classList.remove("show"), 2200);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
   }
   $("soundToggle").addEventListener("click", () => {
     state.sound = !state.sound;
